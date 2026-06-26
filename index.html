@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio 3 — Estimando Probabilidades</title>
+<style>
+  :root{ --bg:#0d1117; --card:#161b22; --line:#30363d; --blue:#58a6ff; --green:#7ee787; --txt:#e6edf3; --mut:#8b949e; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{ font-family:"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--txt); line-height:1.6; }
+  header{ text-align:center; padding:90px 20px 70px; background:radial-gradient(circle at 50% 0%, #1f2d4d, #0d1117 70%); }
+  header h1{ font-size:clamp(28px,5vw,52px); color:var(--blue); margin-bottom:14px; }
+  header p{ color:var(--mut); font-size:clamp(15px,2.2vw,20px); }
+  nav{ position:sticky; top:0; background:rgba(13,17,23,.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); z-index:10; }
+  nav ul{ list-style:none; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:12px; }
+  nav a{ color:var(--txt); text-decoration:none; padding:7px 14px; border-radius:8px; font-size:14px; }
+  nav a:hover{ background:var(--card); color:var(--blue); }
+  main{ max-width:920px; margin:0 auto; padding:50px 20px; }
+  section{ margin-bottom:64px; }
+  h2{ font-size:clamp(22px,3.5vw,32px); color:var(--blue); border-bottom:2px solid #1f6feb; padding-bottom:10px; margin-bottom:22px; }
+  h3{ color:var(--green); margin:22px 0 10px; font-size:19px; }
+  p{ margin-bottom:12px; }
+  ul.feat{ margin:10px 0 0 22px; }
+  ul.feat li{ margin-bottom:8px; }
+  code{ background:var(--card); color:var(--blue); padding:2px 6px; border-radius:5px; font-family:Consolas,monospace; font-size:.92em; }
+  pre{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; overflow:auto; font-family:Consolas,monospace; font-size:13.5px; line-height:1.5; margin:14px 0; }
+  pre .c{ color:#8b949e; } pre .k{ color:#ff7b72; } pre .s{ color:#a5d6ff; }
+  .box{ background:var(--card); border-left:4px solid var(--green); padding:16px 18px; border-radius:8px; margin:16px 0; }
+  .formula{ background:var(--card); border-left:4px solid #1f6feb; padding:18px; border-radius:8px; text-align:center; font-size:18px; margin:16px 0; }
+  .big{ font-size:clamp(38px,7vw,64px); color:var(--green); text-align:center; font-weight:bold; margin:18px 0; }
+  table{ border-collapse:collapse; width:100%; margin-top:16px; }
+  th,td{ border:1px solid var(--line); padding:11px 14px; text-align:left; }
+  th{ background:#1f6feb; }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; margin-top:18px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px; }
+  .card h3{ margin-top:0; }
+  footer{ text-align:center; padding:40px 20px; color:var(--mut); border-top:1px solid var(--line); font-size:14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Desafio 3 — Estimando Probabilidades</h1>
+  <p>Método de Monte Carlo em Python · <code>bet.py</code> &amp; <code>aniversarios.py</code></p>
+</header>
+
+<nav><ul>
+  <li><a href="#mc">Monte Carlo</a></li>
+  <li><a href="#bet">bet.py</a></li>
+  <li><a href="#aniv">aniversarios.py</a></li>
+  <li><a href="#resumo">Resumo</a></li>
+</ul></nav>
+
+<main>
+
+<section id="mc">
+  <h2>Método de Monte Carlo</h2>
+  <p>A ideia central dos dois programas: repetir um experimento aleatório milhares de vezes e usar a <strong>média</strong> dos resultados para estimar uma probabilidade ou um valor esperado. Quanto mais repetições, mais perto do valor teórico.</p>
+  <div class="cards">
+    <div class="card"><h3>bet.py</h3><p>Estima o comprimento médio de sequências crescentes de números aleatórios.</p></div>
+    <div class="card"><h3>aniversarios.py</h3><p>Estima a chance de duas pessoas fazerem aniversário no mesmo dia.</p></div>
+  </div>
+</section>
+
+<section id="bet">
+  <h2>bet.py — Sequências crescentes</h2>
+  <h3>O problema</h3>
+  <ul class="feat">
+    <li>Sorteiam-se números reais entre <code>0</code> e <code>1</code> (uniformes).</li>
+    <li>Eles formam uma sequência <strong>crescente</strong>.</li>
+    <li>Quando sai um número menor que o anterior, ele <strong>encerra</strong> a sequência.</li>
+    <li>Pergunta: qual o <strong>comprimento médio</strong> (valor esperado) das sequências?</li>
+  </ul>
+
+  <h3>O código</h3>
+<pre><span class="k">import</span> random
+N = <span class="s">100000</span>
+sequencias = []
+
+<span class="k">for</span> _ <span class="k">in</span> range(N):
+    seq = [random.random()]          <span class="c"># 1o numero</span>
+    <span class="k">while</span> <span class="k">True</span>:
+        x = random.random()          <span class="c"># proximo numero</span>
+        seq.append(x)                <span class="c"># sempre entra na sequencia</span>
+        <span class="k">if</span> x &lt; seq[-2]:             <span class="c"># menor que o anterior -&gt; quebrou</span>
+            <span class="k">break</span>
+    sequencias.append(seq)
+
+media = sum(len(s) <span class="k">for</span> s <span class="k">in</span> sequencias) / N</pre>
+
+  <h3>Por que dá ≈ 2,71828 (o número <em>e</em>)?</h3>
+  <div class="formula">P(primeiros k crescentes) = 1/k! &nbsp;→&nbsp; 1 + 1 + 1/2! + 1/3! + … = <strong>e</strong></div>
+  <div class="big">≈ 2,718</div>
+  <div class="box">O número que quebra a ordem entra como último termo da sequência, e cada sequência recomeça do zero — por isso a média tende ao número <em>e</em>. O arquivo <code>SequênciasBet.txt</code> guarda cada sequência e seu comprimento.</div>
+</section>
+
+<section id="aniv">
+  <h2>aniversarios.py — Paradoxo do aniversário</h2>
+  <p>Numa sala com <em>n</em> pessoas, qual a chance de pelo menos duas fazerem aniversário no mesmo dia? (365 dias, sem bissexto)</p>
+  <div class="formula">P(n) = 1 − (365/365) · (364/365) · … · ((365−n+1)/365)</div>
+  <p>Calcula-se a chance de <em>ninguém</em> coincidir e subtrai-se de 1.</p>
+
+  <h3>Duas formas: fórmula e Monte Carlo</h3>
+<pre><span class="c"># FORMULA</span>
+<span class="k">def</span> prob_formula(n):
+    p = <span class="s">1.0</span>
+    <span class="k">for</span> k <span class="k">in</span> range(n):
+        p *= (DIAS - k) / DIAS
+    <span class="k">return</span> 1 - p
+
+<span class="c"># MONTE CARLO: sorteia salas e conta coincidencias</span>
+<span class="k">for</span> _ <span class="k">in</span> range(TENTATIVAS):
+    vistos = set()
+    <span class="k">for</span> _ <span class="k">in</span> range(n):
+        d = random.randint(1, DIAS)
+        <span class="k">if</span> d <span class="k">in</span> vistos: ...   <span class="c"># dia repetido = coincidencia</span>
+        vistos.add(d)</pre>
+
+  <div class="big">23 pessoas</div>
+  <p style="text-align:center">A chance passa de <strong>50%</strong> a partir de 23 pessoas — P(23) ≈ 50,7%.</p>
+  <div class="box">Os arquivos <code>Aniversarios.txt</code> (fórmula) e <code>AniversáriosMC.txt</code> (Monte Carlo) guardam P(n) em % para n de 1 a 366. Os dois valores ficam quase idênticos.</div>
+</section>
+
+<section id="resumo">
+  <h2>Resumo</h2>
+  <table>
+    <tr><th>Código</th><th>Pergunta</th><th>Resposta</th></tr>
+    <tr><td><code>bet.py</code></td><td>Comprimento médio das sequências</td><td><strong>≈ 2,718 (e)</strong></td></tr>
+    <tr><td><code>aniversarios.py</code></td><td>Quantas pessoas para chance &gt; 50%</td><td><strong>23 pessoas</strong></td></tr>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  Desafio 3 — Apostila P2 Python · Arquivos gerados: SequênciasBet.txt · Aniversarios.txt · AniversáriosMC.txt
+</footer>
+
+</body>
+</html>
